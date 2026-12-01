@@ -7,61 +7,39 @@
     THEOplayer 11.12.1 with an HLS source and one side-loaded WebVTT text track.<br />
     Plays on desktop browsers. Fails on iPhone Safari.
   </p>
-  <input
-    id="license"
-    value=""
-    placeholder="THEOplayer license"
-    autocomplete="off"
-    autocapitalize="off"
-    spellcheck="false"
-    style="display: block; width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px; margin-bottom: 8px"
-  />
-  <button id="play" style="font-size: 18px; padding: 10px 20px">Play</button>
   <div id="player" style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; margin: 12px 0"></div>
-  <pre id="status" style="white-space: pre-wrap; word-break: break-all"></pre>
+  <pre id="status" style="white-space: pre-wrap; word-break: break-all">loading</pre>
 
   <script src="lib/THEOplayer.chromeless.js"></script>
   <script>
     const status = document.getElementById("status");
-
-    const playButton = document.getElementById("play");
-
-    playButton.addEventListener("click", () => {
-      const player = new THEOplayer.ChromelessPlayer(document.getElementById("player"), {
-        license: document.getElementById("license").value.trim(),
-        libraryLocation: new URL("lib/", location.href).href,
-      });
-
-      player.addEventListener("playing", () => {
-        status.textContent = "playing";
-      });
-      player.addEventListener("error", (event) => {
-        const error = event.errorObject;
-        status.textContent = "error " + (error ? error.code + " " + error.message : event.error);
-      });
-
-      player.muted = true;
-      player.source = {
-        sources: [
-          {
-            src: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
-            type: "application/x-mpegurl",
-          },
-        ],
-        textTracks: [
-          {
-            src: new URL("captions.vtt", location.href).href,
-            srclang: "en",
-            kind: "subtitles",
-            label: "English",
-            format: "webvtt",
-            default: true,
-          },
-        ],
-      };
-      player.play();
-      status.textContent = "loading";
-      playButton.disabled = true;
+    // No license: THEOplayer plays streams from cdn.theoplayer.com with its built-in license.
+    const player = new THEOplayer.ChromelessPlayer(document.getElementById("player"), {
+      libraryLocation: new URL("lib/", location.href).href,
     });
+
+    player.addEventListener("playing", () => {
+      status.textContent = "playing";
+    });
+    player.addEventListener("error", (event) => {
+      const error = event.errorObject;
+      status.textContent = "error " + (error ? error.code + " " + error.message : event.error);
+    });
+
+    player.muted = true;
+    player.autoplay = true;
+    player.source = {
+      sources: [{ src: "https://cdn.theoplayer.com/video/big_buck_bunny/big_buck_bunny.m3u8", type: "application/x-mpegurl" }],
+      textTracks: [
+        {
+          src: new URL("captions.vtt", location.href).href,
+          srclang: "en",
+          kind: "subtitles",
+          label: "English",
+          format: "webvtt",
+          default: true,
+        },
+      ],
+    };
   </script>
 </body>
