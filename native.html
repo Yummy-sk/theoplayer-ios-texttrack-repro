@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Native HLS + track (no THEOplayer)</title>
+<body style="font: 14px/1.5 sans-serif; padding: 12px; max-width: 640px; margin: 0 auto">
+  <p id="mode"></p>
+  <p>
+    <a href="?track=1">with &lt;track&gt;</a> ·
+    <a href="?track=0">without &lt;track&gt;</a> ·
+    <a href="?track=late">&lt;track&gt; after loadedmetadata</a>
+  </p>
+  <div id="slot"></div>
+  <pre id="log" style="white-space: pre-wrap; word-break: break-all"></pre>
+  <script>
+    const STREAM =
+      "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8";
+    const mode = new URLSearchParams(location.search).get("track") ?? "1";
+    const t0 = performance.now();
+    const log = (text) => {
+      document.getElementById("log").textContent += `+${Math.round(performance.now() - t0)}ms ${text}\n`;
+    };
+
+    document.getElementById("mode").textContent = `mode: track=${mode} | ${navigator.userAgent}`;
+
+    const video = document.createElement("video");
+    video.muted = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.controls = true;
+    video.style.cssText = "width: 100%; aspect-ratio: 16 / 9; background: #000";
+
+    const addTrack = () => {
+      const track = document.createElement("track");
+      track.kind = "subtitles";
+      track.srclang = "en";
+      track.label = "English";
+      track.src = "captions.vtt";
+      track.default = true;
+      track.addEventListener("load", () => log("track load"));
+      track.addEventListener("error", () => log("track error"));
+      video.appendChild(track);
+      log("track appended");
+    };
+
+    ["loadstart", "loadedmetadata", "canplay", "playing", "stalled"].forEach((type) =>
+      video.addEventListener(type, () => log(type)),
+    );
+    video.addEventListener("error", () => {
+      const error = video.error;
+      log(`video error code=${error?.code} message=${error?.message ?? ""}`);
+    });
+
+    if (mode === "1") addTrack();
+    if (mode === "late") video.addEventListener("loadedmetadata", addTrack, { once: true });
+
+    video.src = STREAM;
+    document.getElementById("slot").appendChild(video);
+    log("src set");
+  </script>
+</body>
